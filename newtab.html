@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Новая вкладка</title>
+  <link rel="icon" type="image/png" href="icons/icon32.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="bgA" class="bg" aria-hidden="true"></div>
+  <div id="bgB" class="bg" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <main class="page">
+    <aside class="links-panel glass" aria-label="Закладки с панели закладок">
+      <div class="panel-head">
+        <button id="editBookmarksBtn" class="edit-btn" type="button" title="Изменить порядок закладок" aria-label="Изменить порядок закладок" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+        <h1 class="panel-title">Закладки</h1>
+      </div>
+
+      <ul id="bookmarksList" class="links" aria-label="Закладки с панели закладок"></ul>
+
+      <div class="panel-foot">
+        <button id="shuffleBtn" class="ghost-btn foot-btn" type="button" title="Сменить обои (R)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="4"/>
+            <circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
+            <circle cx="15.4" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>
+            <circle cx="15.4" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
+            <circle cx="8.6" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Обои</span>
+        </button>
+        <button id="folderBtn" class="ghost-btn foot-btn" type="button" title="Выбрать папку с обоями">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>
+          </svg>
+          <span>Папка</span>
+        </button>
+      </div>
+    </aside>
+
+    <section class="hero" aria-label="Время, погода и сервисы Google">
+      <div class="clock-row">
+        <button id="editClockBtn" class="edit-btn hero-edit" type="button" title="Настройки часов" aria-label="Настройки часов" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+        <div class="clock-block">
+          <div id="clock" class="clock">
+            <span id="clockTime">00:00</span><span id="clockSuffix" class="clock-suffix" hidden></span>
+          </div>
+          <div id="date" class="date">&nbsp;</div>
+        </div>
+      </div>
+      <div class="weather-row">
+        <button id="editWeatherBtn" class="edit-btn hero-edit" type="button" title="Настройки погоды" aria-label="Настройки погоды" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+        <button id="weather" class="weather glass" type="button" title="Нажмите, чтобы обновить погоду" hidden></button>
+      </div>
+      <nav id="servicesPanel" class="services-panel glass" aria-label="Сервисы Google" hidden>
+        <div class="panel-head services-head">
+          <button id="editServicesBtn" class="edit-btn" type="button" title="Изменить порядок сервисов" aria-label="Изменить порядок сервисов" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+          <span class="panel-title">Сервисы Google</span>
+        </div>
+      </nav>
+    </section>
+  </main>
+
+  <dialog id="clockDialog" class="modal glass" aria-labelledby="clockDialogTitle">
+    <form id="clockForm" novalidate>
+      <h2 id="clockDialogTitle">Настройки часов</h2>
+      <label class="field">
+        <span>Формат времени</span>
+        <select id="setTimeFormat">
+          <option value="24">24 часа</option>
+          <option value="12">12 часов (AM/PM)</option>
+        </select>
+      </label>
+      <div class="field">
+        <span>Шрифт часов</span>
+        <input id="setClockFont" type="text" list="systemFontsList" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Например, Montserrat">
+        <datalist id="systemFontsList"></datalist>
+        <p class="field-hint field-hint-font">
+          Используются только шрифты, установленные в системе. Начните вводить название или
+          <button id="loadFontsBtn" class="link-btn" type="button">загрузить список установленных шрифтов</button>.
+          <span id="fontsStatus" class="fonts-status"></span>
+        </p>
+      </div>
+      <div class="field">
+        <span>Цвет часов</span>
+        <div class="color-row">
+          <input id="setClockColor" class="color-input" type="color" value="#ffffff" aria-label="Цвет часов">
+          <input id="setClockColorHex" class="color-hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#ffffff" aria-label="HEX-код цвета часов">
+          <span class="color-hint">HEX или палитра</span>
+        </div>
+      </div>
+      <div class="font-preview-wrap">
+        <span class="font-preview-label">Предпросмотр</span>
+        <div id="clockFontPreview" class="font-preview">14:10</div>
+      </div>
+      <div class="dialog-divider" role="presentation"></div>
+      <div class="field field-homepage">
+        <span>Домашняя страница</span>
+        <div class="copy-row">
+          <input id="setHomeUrl" type="text" readonly spellcheck="false" aria-label="Адрес домашней страницы">
+          <button id="copyHomeBtn" type="button" class="btn btn-copy">Копировать</button>
+        </div>
+        <p class="field-hint">
+          Chrome не позволяет расширению назначить домашнюю страницу самому. Скопируйте адрес и укажите его в
+          <code>chrome://settings/appearance</code> → «Домашняя страница», затем включите кнопку «Домашняя страница».
+        </p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="weatherDialog" class="modal glass" aria-labelledby="weatherDialogTitle">
+    <form id="weatherForm" novalidate>
+      <h2 id="weatherDialogTitle">Настройки погоды</h2>
+      <label class="field">
+        <span>Город для погоды</span>
+        <input id="setCity" type="text" maxlength="80" autocomplete="off" placeholder="Пусто — определить автоматически">
+      </label>
+      <label class="check check-line">
+        <input id="setShowWeather" type="checkbox">
+        <span>Показывать погоду</span>
+      </label>
+      <p class="field-hint field-hint-weather">
+        Если оставить город пустым, он определится автоматически по IP. Клик по блоку погоды обновляет данные.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close>Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="wallpaperDialog" class="modal glass" aria-labelledby="wallpaperDialogTitle">
+    <form id="wallpaperForm" novalidate>
+      <h2 id="wallpaperDialogTitle">Обои</h2>
+      <p id="wallpaperStatus" class="wallpaper-status">Папка не выбрана — используется фон по умолчанию.</p>
+      <p class="field-hint">
+        Выберите папку с картинками: они сохранятся внутри расширения, и новая вкладка будет брать обои оттуда.
+        Поддерживаются JPG, PNG, WebP, BMP, GIF и AVIF.
+      </p>
+      <div class="modal-actions modal-actions-wallpapers">
+        <button id="clearWallpapersBtn" type="button" class="btn btn-danger" hidden>Очистить</button>
+        <span class="modal-actions-spacer"></span>
+        <button type="button" class="btn" data-close>Закрыть</button>
+        <button id="chooseFolderBtn" type="button" class="btn btn-primary">Выбрать папку…</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input id="wallpaperFolderInput" type="file" accept="image/*" webkitdirectory multiple hidden>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

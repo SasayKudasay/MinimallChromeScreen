@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "MinimallChromeScreen",
+  "short_name": "Minimall",
+  "version": "2.0.0",
+  "description": "Минималистичная новая вкладка: обои из выбранной папки, часы, погода, закладки Chrome и сервисы Google.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAimKCuiqJqbvuXsX9USJGMYujOEHqipANi17HFODbCKAzNyDmncUs4O15XCK02R6edoks+FiKIkpCZ7YQ5kcHEXd5bb3+RI9t6HZGOLiqrqZfYfcrBdtwTkZ7MrY7rkCOexLFKTJ7o9PYDV3M1EN5e2DAlRwtfmEX/8rOc3sxneX7FVDgWqFx5HRKhXOTjsDSVE7DLZkBs9YjbEf4165/q+excM60oJ/EHdRhQRy6dR88K/lBW3PBw8zqxEFdqMN3j0grp2JPbj3GvROYPzYu8hOsA/L+J8zBDOrkP9RZagQlFsj1iiYOAN0kHL72NiM7v7aHTv0tqu0r3iS2cFDAfQIDAQAB",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage", "bookmarks", "unlimitedStorage"],
+  "host_permissions": [
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://ipwho.is/*",
+    "https://ipapi.co/*",
+    "https://api.bigdatacloud.net/*"
+  ]
+}
