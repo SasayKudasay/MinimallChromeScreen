@@ -952,12 +952,30 @@ body.no-wallpapers {
   overflow-wrap: anywhere;
 }
 
+.wallpaper-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.wallpaper-actions .btn {
+  flex: 1;
+  height: 40px;
+}
+
 .modal-actions-wallpapers {
   align-items: center;
+  margin-top: 10px;
 }
 
 .modal-actions-spacer {
   flex: 1;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
 }
 
 .btn-danger {

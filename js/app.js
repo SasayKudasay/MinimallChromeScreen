@@ -4,7 +4,13 @@
 
   /* ---------- Константы ---------- */
 
-  const BOOKMARKS_BAR_ID = '1';
+  // Chrome 159+ тоже доступен как `browser`, поэтому проверяем Firefox-специфичный API.
+  const IS_FIREFOX =
+    typeof globalThis.browser !== 'undefined' &&
+    typeof globalThis.browser.runtime?.getBrowserInfo === 'function';
+  const ext = IS_FIREFOX ? globalThis.browser : globalThis.chrome || globalThis.browser;
+  const BOOKMARKS_BAR_ID = IS_FIREFOX ? 'toolbar_____' : '1';
+  const FIREFOX_BOOKMARK_FALLBACKS = ['menu________', 'unfiled_____'];
   const WALLPAPER_DB_NAME = 'minimall-chrome-screen';
   const WALLPAPER_DB_VERSION = 1;
   const WALLPAPER_STORE = 'wallpapers';
@@ -126,7 +132,6 @@
   const editBookmarksBtn = document.getElementById('editBookmarksBtn');
   const editServicesBtn = document.getElementById('editServicesBtn');
   const shuffleBtn = document.getElementById('shuffleBtn');
-  const folderBtn = document.getElementById('folderBtn');
   const editClockBtn = document.getElementById('editClockBtn');
   const editWeatherBtn = document.getElementById('editWeatherBtn');
   const clockEl = document.getElementById('clock');
@@ -156,6 +161,7 @@
   const wallpaperDialog = document.getElementById('wallpaperDialog');
   const wallpaperStatus = document.getElementById('wallpaperStatus');
   const chooseFolderBtn = document.getElementById('chooseFolderBtn');
+  const shuffleWallpapersBtn = document.getElementById('shuffleWallpapersBtn');
   const clearWallpapersBtn = document.getElementById('clearWallpapersBtn');
   const wallpaperFolderInput = document.getElementById('wallpaperFolderInput');
 
@@ -180,17 +186,16 @@
   let weatherRequestId = 0;
   let toastTimer = 0;
 
-  /* ---------- Хранилище (chrome.storage.local с запасным localStorage) ---------- */
+  /* ---------- Хранилище (browser/chrome.storage.local с запасным localStorage) ---------- */
 
-  const hasChromeStorage = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
-  const hasChromeBookmarks =
-    typeof chrome !== 'undefined' && chrome.bookmarks && typeof chrome.bookmarks.getSubTree === 'function';
+  const hasExtStorage = Boolean(ext && ext.storage && ext.storage.local);
+  const hasExtBookmarks = Boolean(ext && ext.bookmarks && typeof ext.bookmarks.getSubTree === 'function');
 
   const storage = {
     async get(key, fallback) {
       try {
-        if (hasChromeStorage) {
-          const res = await chrome.storage.local.get(key);
+        if (hasExtStorage) {
+          const res = await ext.storage.local.get(key);
           return Object.prototype.hasOwnProperty.call(res, key) ? res[key] : fallback;
         }
         const raw = window.localStorage.getItem(key);
@@ -202,8 +207,8 @@
     },
     async set(key, value) {
       try {
-        if (hasChromeStorage) {
-          await chrome.storage.local.set({ [key]: value });
+        if (hasExtStorage) {
+          await ext.storage.local.set({ [key]: value });
         } else {
           window.localStorage.setItem(key, JSON.stringify(value));
         }
@@ -280,7 +285,7 @@
     servicesPanel.hidden = false;
   }
 
-  /* ---------- Закладки с панели закладок Chrome ---------- */
+  /* ---------- Закладки с панели закладок ---------- */
 
   function flattenBookmarks(node, out = []) {
     if (!node) return out;
@@ -396,13 +401,27 @@
   }
 
   async function loadBookmarks() {
-    if (!hasChromeBookmarks) {
-      renderBookmarks('Закладки с панели закладок доступны только в расширении Chrome.');
+    if (!hasExtBookmarks) {
+      renderBookmarks('Закладки доступны только в установленном расширении.');
       return;
     }
     try {
-      const tree = await chrome.bookmarks.getSubTree(BOOKMARKS_BAR_ID);
-      bookmarks = flattenBookmarks(tree && tree[0]);
+      const roots = [BOOKMARKS_BAR_ID, ...(IS_FIREFOX ? FIREFOX_BOOKMARK_FALLBACKS : [])];
+      let loaded = null;
+      for (const rootId of roots) {
+        try {
+          const tree = await ext.bookmarks.getSubTree(rootId);
+          const node = tree && tree[0];
+          const found = flattenBookmarks(node);
+          if (found.length) {
+            loaded = found;
+            break;
+          }
+        } catch (err) {
+          console.warn('[newtab] bookmarks root', rootId, err);
+        }
+      }
+      bookmarks = loaded || [];
       renderBookmarks();
     } catch (err) {
       console.warn('[newtab] bookmarks:', err);
@@ -416,10 +435,10 @@
   }
 
   function bindBookmarksSync() {
-    if (!hasChromeBookmarks) return;
+    if (!hasExtBookmarks) return;
     const events = ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered', 'onImportEnded'];
     for (const name of events) {
-      const event = chrome.bookmarks[name];
+      const event = ext.bookmarks[name];
       if (event && typeof event.addListener === 'function') {
         event.addListener(scheduleBookmarksReload);
       }
@@ -678,6 +697,7 @@
       wallpaperStatus.textContent = 'Папка не выбрана — используется фон по умолчанию.';
     }
     clearWallpapersBtn.hidden = count === 0 || wallpaperImporting;
+    shuffleWallpapersBtn.disabled = count === 0 || wallpaperImporting;
     chooseFolderBtn.disabled = wallpaperImporting;
     chooseFolderBtn.textContent = wallpaperImporting ? 'Загружаю…' : 'Выбрать папку…';
   }
@@ -885,7 +905,7 @@
     if (systemFontsPending) return;
     if (systemFontsLoaded && !force) return;
     if (typeof window.queryLocalFonts !== 'function') {
-      fontsStatus.textContent = 'Список шрифтов недоступен в этом браузере — введите название вручную.';
+      fontsStatus.textContent = 'Список системных шрифтов недоступен в этом браузере — введите название вручную.';
       return;
     }
     systemFontsPending = true;
@@ -901,7 +921,7 @@
       }
       systemFontsList.replaceChildren(fragment);
       systemFontsLoaded = true;
-      fontsStatus.textContent = `Найдено шрифтов: ${families.length}.`;
+      fontsStatus.textContent = `Найдено системных шрифтов: ${families.length}.`;
     } catch (err) {
       console.warn('[newtab] queryLocalFonts:', err);
       if (err && err.name === 'SecurityError') {
@@ -947,8 +967,8 @@
 
   function homepageUrl() {
     try {
-      if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
-        return chrome.runtime.getURL('newtab.html');
+      if (ext && ext.runtime && typeof ext.runtime.getURL === 'function') {
+        return ext.runtime.getURL('newtab.html');
       }
       return new URL('newtab.html', window.location.href).href;
     } catch {
@@ -1312,8 +1332,7 @@
   /* ---------- События ---------- */
 
   function bindEvents() {
-    shuffleBtn.addEventListener('click', () => pickWallpaper());
-    folderBtn.addEventListener('click', openWallpaperDialog);
+    shuffleBtn.addEventListener('click', openWallpaperDialog);
     weatherEl.addEventListener('click', () => refreshWeather(true, false));
 
     editClockBtn.addEventListener('click', openClockDialog);
@@ -1324,12 +1343,16 @@
     setClockFont.addEventListener('change', updateFontPreview);
     setTimeFormat.addEventListener('change', updateFontPreview);
     loadFontsBtn.addEventListener('click', () => loadSystemFonts(true));
-
     chooseFolderBtn.addEventListener('click', () => wallpaperFolderInput.click());
     wallpaperFolderInput.addEventListener('change', () => {
       const files = Array.from(wallpaperFolderInput.files || []);
       wallpaperFolderInput.value = '';
       importWallpaperFolder(files);
+    });
+    shuffleWallpapersBtn.addEventListener('click', async () => {
+      if (!wallpaperEntries.length || wallpaperImporting) return;
+      await pickWallpaper();
+      wallpaperDialog.close();
     });
     clearWallpapersBtn.addEventListener('click', clearWallpaperFolder);
 
@@ -1394,6 +1417,9 @@
     bindEvents();
     bindBookmarksSync();
     bindSorting();
+    if (typeof window.queryLocalFonts !== 'function') {
+      fontsStatus.textContent = 'Список системных шрифтов недоступен в этом браузере — введите название вручную.';
+    }
 
     const [savedSettings, savedBookmarkOrder, savedServiceOrder, savedWallpaperMeta] = await Promise.all([
       storage.get(KEYS.settings, null),
@@ -1433,7 +1459,7 @@
 
     await pickWallpaper();
     if (!wallpaperEntries.length) {
-      toast('Выберите папку с обоями — кнопка «Папка» внизу слева');
+      toast('Выберите папку с обоями — кнопка «Обои» внизу слева');
     }
     refreshWeather(false, false);
   }

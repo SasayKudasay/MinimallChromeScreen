@@ -28,7 +28,7 @@
       <ul id="bookmarksList" class="links" aria-label="Закладки с панели закладок"></ul>
 
       <div class="panel-foot">
-        <button id="shuffleBtn" class="ghost-btn foot-btn" type="button" title="Сменить обои (R)">
+        <button id="shuffleBtn" class="ghost-btn foot-btn" type="button" title="Обои — выбрать папку или сменить фон">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3.5" y="3.5" width="17" height="17" rx="4"/>
             <circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
@@ -38,12 +38,6 @@
             <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/>
           </svg>
           <span>Обои</span>
-        </button>
-        <button id="folderBtn" class="ghost-btn foot-btn" type="button" title="Выбрать папку с обоями">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>
-          </svg>
-          <span>Папка</span>
         </button>
       </div>
     </aside>
@@ -166,11 +160,14 @@
         Выберите папку с картинками: они сохранятся внутри расширения, и новая вкладка будет брать обои оттуда.
         Поддерживаются JPG, PNG, WebP, BMP, GIF и AVIF.
       </p>
+      <div class="wallpaper-actions">
+        <button id="shuffleWallpapersBtn" type="button" class="btn">Сменить фон</button>
+        <button id="chooseFolderBtn" type="button" class="btn btn-primary">Выбрать папку…</button>
+      </div>
       <div class="modal-actions modal-actions-wallpapers">
         <button id="clearWallpapersBtn" type="button" class="btn btn-danger" hidden>Очистить</button>
         <span class="modal-actions-spacer"></span>
         <button type="button" class="btn" data-close>Закрыть</button>
-        <button id="chooseFolderBtn" type="button" class="btn btn-primary">Выбрать папку…</button>
       </div>
     </form>
   </dialog>

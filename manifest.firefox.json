@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "MinimallFirefoxScreen",
+  "short_name": "Minimall",
+  "version": "2.0.0",
+  "description": "Минималистичная новая вкладка для Firefox: обои из выбранной папки, часы, погода, закладки и сервисы Google.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "minimall-firefox@minimall.local",
+      "strict_min_version": "109.0"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage", "bookmarks", "unlimitedStorage"],
+  "host_permissions": [
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*",
+    "https://ipwho.is/*",
+    "https://ipapi.co/*",
+    "https://api.bigdatacloud.net/*"
+  ]
+}
