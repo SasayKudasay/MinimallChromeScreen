@@ -92,11 +92,10 @@
       </label>
       <div class="field">
         <span>Шрифт часов</span>
-        <input id="setClockFont" type="text" list="systemFontsList" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Например, Montserrat">
-        <datalist id="systemFontsList"></datalist>
+        <select id="setClockFont" aria-label="Шрифт часов"></select>
         <p class="field-hint field-hint-font">
-          Используются только шрифты, установленные в системе. Начните вводить название или
-          <button id="loadFontsBtn" class="link-btn" type="button">загрузить список установленных шрифтов</button>.
+          Выберите шрифт из списка.
+          <button id="loadFontsBtn" class="link-btn" type="button">Загрузить список системных шрифтов</button>
           <span id="fontsStatus" class="fonts-status"></span>
         </p>
       </div>

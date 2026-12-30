@@ -16,6 +16,10 @@
   const WALLPAPER_STORE = 'wallpapers';
   const IMAGE_EXT_RE = /\.(jpe?g|png|webp|bmp|gif|avif)$/i;
   const OLD_FONT_IDS = ['classic', 'angelwish', 'ruritania', 'cardinal', 'cloister', 'unifraktur'];
+  const FALLBACK_SYSTEM_FONTS = [
+    'Roboto', 'Noto Sans', 'DejaVu Sans', 'Liberation Sans', 'Ubuntu', 'Montserrat',
+    'Arial', 'Helvetica', 'Segoe UI', 'Georgia', 'Times New Roman', 'Verdana',
+  ];
 
   const KEYS = {
     settings: 'nt.settings.v1',
@@ -146,7 +150,6 @@
   const clockForm = document.getElementById('clockForm');
   const setTimeFormat = document.getElementById('setTimeFormat');
   const setClockFont = document.getElementById('setClockFont');
-  const systemFontsList = document.getElementById('systemFontsList');
   const loadFontsBtn = document.getElementById('loadFontsBtn');
   const fontsStatus = document.getElementById('fontsStatus');
   const setClockColor = document.getElementById('setClockColor');
@@ -183,6 +186,7 @@
   const layerUrls = [null, null];
   let systemFontsLoaded = false;
   let systemFontsPending = false;
+  let loadedSystemFamilies = [];
   let weatherRequestId = 0;
   let toastTimer = 0;
 
@@ -901,11 +905,37 @@
     return `"${safe}", var(--font)`;
   }
 
+  function populateFontSelect(systemFamilies = [], selected = normalizeClockFont(setClockFont.value)) {
+    const seen = new Set();
+    const fragment = document.createDocumentFragment();
+    for (const family of systemFamilies) {
+      const key = family.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const option = document.createElement('option');
+      option.value = family;
+      option.textContent = family;
+      option.style.fontFamily = fontStack(family);
+      fragment.append(option);
+    }
+    if (selected && !seen.has(selected.toLowerCase())) {
+      const option = document.createElement('option');
+      option.value = selected;
+      option.textContent = `${selected} (текущий)`;
+      option.style.fontFamily = fontStack(selected);
+      fragment.append(option);
+    }
+    setClockFont.replaceChildren(fragment);
+    setClockFont.value = selected;
+  }
+
   async function loadSystemFonts(force = false) {
     if (systemFontsPending) return;
     if (systemFontsLoaded && !force) return;
+    const selected = normalizeClockFont(setClockFont.value);
     if (typeof window.queryLocalFonts !== 'function') {
-      fontsStatus.textContent = 'Список системных шрифтов недоступен в этом браузере — введите название вручную.';
+      populateFontSelect(FALLBACK_SYSTEM_FONTS, selected);
+      fontsStatus.textContent = 'Список системных шрифтов недоступен — показан базовый список семейств.';
       return;
     }
     systemFontsPending = true;
@@ -913,23 +943,18 @@
     try {
       const fonts = await window.queryLocalFonts();
       const families = [...new Set(fonts.map((font) => font.family).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru'));
-      const fragment = document.createDocumentFragment();
-      for (const family of families) {
-        const option = document.createElement('option');
-        option.value = family;
-        fragment.append(option);
-      }
-      systemFontsList.replaceChildren(fragment);
+      loadedSystemFamilies = families;
+      populateFontSelect(families, selected);
       systemFontsLoaded = true;
       fontsStatus.textContent = `Найдено системных шрифтов: ${families.length}.`;
     } catch (err) {
       console.warn('[newtab] queryLocalFonts:', err);
       if (err && err.name === 'SecurityError') {
-        fontsStatus.textContent = 'Нажмите «загрузить список установленных шрифтов», чтобы разрешить доступ к системным шрифтам.';
+        fontsStatus.textContent = 'Нажмите «Загрузить список системных шрифтов», чтобы разрешить доступ к системным шрифтам.';
       } else if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
-        fontsStatus.textContent = 'Доступ к списку шрифтов не предоставлен — можно ввести название вручную.';
+        fontsStatus.textContent = 'Доступ к списку шрифтов не предоставлен — показан базовый список семейств.';
       } else {
-        fontsStatus.textContent = 'Не удалось получить список шрифтов — введите название вручную.';
+        fontsStatus.textContent = 'Не удалось получить список шрифтов — показан базовый список семейств.';
       }
     } finally {
       systemFontsPending = false;
@@ -990,7 +1015,10 @@
   function openClockDialog() {
     const color = normalizeHexColor(settings.clockColor) || DEFAULT_SETTINGS.clockColor;
     setTimeFormat.value = settings.timeFormat === '12' ? '12' : '24';
-    setClockFont.value = normalizeClockFont(settings.clockFont);
+    populateFontSelect(
+      loadedSystemFamilies.length ? loadedSystemFamilies : FALLBACK_SYSTEM_FONTS,
+      normalizeClockFont(settings.clockFont),
+    );
     setClockColor.value = color;
     setClockColorHex.value = color;
     setHomeUrl.value = homepageUrl();
@@ -1339,7 +1367,6 @@
     editWeatherBtn.addEventListener('click', openWeatherDialog);
     clockForm.addEventListener('submit', handleClockSubmit);
     weatherForm.addEventListener('submit', handleWeatherSubmit);
-    setClockFont.addEventListener('input', updateFontPreview);
     setClockFont.addEventListener('change', updateFontPreview);
     setTimeFormat.addEventListener('change', updateFontPreview);
     loadFontsBtn.addEventListener('click', () => loadSystemFonts(true));
@@ -1417,8 +1444,10 @@
     bindEvents();
     bindBookmarksSync();
     bindSorting();
+    populateFontSelect(FALLBACK_SYSTEM_FONTS, DEFAULT_SETTINGS.clockFont);
     if (typeof window.queryLocalFonts !== 'function') {
-      fontsStatus.textContent = 'Список системных шрифтов недоступен в этом браузере — введите название вручную.';
+      loadFontsBtn.hidden = true;
+      fontsStatus.textContent = 'Список системных шрифтов недоступен — показан базовый список семейств.';
     }
 
     const [savedSettings, savedBookmarkOrder, savedServiceOrder, savedWallpaperMeta] = await Promise.all([
